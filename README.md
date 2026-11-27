@@ -1,74 +1,87 @@
 # Taiwan Intelligence Agent
 
-An educational geopolitical intelligence application specializing in Taiwan and cross-Strait relations, designed specifically for European business managers and supply chain directors.
+A teaching tool that tracks Taiwan and cross-Strait relations for European business managers and supply chain directors.
 
-The application uses **Gemini with Google Search grounding** to research up-to-date regional developments. It rigorously separates **FACT**, **ANALYSIS**, and **SPECULATION**, evaluates 5-pillar escalation indicators, calculates a deterministic **Escalation Risk Index**, and provides actionable guidance on semiconductor supply chains (e.g., TSMC, ASML, packaging), maritime trade through the Taiwan Strait, and international trade risks.
-
----
-
-## Key Features
-
-1. **Strict Triad Categorical Separation**:
-   - **FACT**: Verifiable physical actions, policies, and official statements attributed to originators. An actor's statement is treated as evidence of the statement itself, not of its factual veracity.
-   - **ANALYSIS**: Direct strategic implications for European enterprise leadership (semiconductor lead times, export controls, shipping route diversions, sanctions).
-   - **SPECULATION**: Projected contingencies and hypothetical escalation scenarios, explicitly labeled to prevent false certainty.
-
-2. **Application-Code Escalation Risk Index**:
-   - Deterministically calculated in application code using weighted pillars:
-     - Military: 30%
-     - Political: 20%
-     - Diplomatic: 20%
-     - Economic: 20%
-     - Technological: 10%
-   - Rated on a scale of 0 to 4:
-     - `0`: Routine activity or de-escalation supported by evidence
-     - `1`: Limited increase in tension
-     - `2`: Sustained tension with meaningful consequences
-     - `3`: Major deterioration or confrontation
-     - `4`: Acute crisis or direct escalation
-   - **Formula**: `sum(Weight × Rating) / 4`.
-   - **Missing Evidence Handling**: If any category cannot be assessed from verified evidence, the result displays *"Insufficient evidence for a complete index"* rather than substituting zero.
-   - Labeled **"Escalation risk index"**, explicitly avoiding misleading labels like "Probability of war".
-
-3. **Strategic Importance Score (0–100)**:
-   - `0–24`: Limited implications for the intended user
-   - `25–49`: Meaningful but localized consequences
-   - `50–74`: Significant regional or sectoral implications
-   - `75–100`: Potentially major international or systemic consequences
-
-4. **Confidence Assessment**:
-   - Explicitly distinguishes **confidence in an event's occurrence** (evidence quality, independent corroboration) from **confidence in predicting consequences** (scenario volatility).
-
-5. **Search Grounding & Citations**:
-   - Server-side Gemini API integration via `@google/genai` with `googleSearch` grounding enabled.
-   - Clickable source citations attached to claims, alongside search query attribution.
-
-6. **Executive Macro Summary & Briefing Download**:
-   - Concise executive summary, three indicators to monitor next, semiconductor supply and trade implications, and key uncertainties.
-   - "Download Briefing" button exporting a clean, formatted Markdown report (`.md`).
-
-7. **Specific Event & Excerpt Deep-Dive**:
-   - Users can describe an event or paste an article excerpt from news feeds. The system investigates and evaluates it as unverified source material until cross-checked with search sources.
-
-8. **Interactive Follow-Up Inquiries**:
-   - Ask ad-hoc questions regarding European supply chain vulnerabilities or regulatory exposure.
+The app asks Gemini, with Google Search grounding, to research recent developments in the region. Each briefing keeps fact, analysis and speculation apart. It rates five escalation pillars and computes an escalation risk index in application code. It then explains what the developments mean for semiconductor supply (TSMC, ASML, chip packaging), for shipping through the Taiwan Strait and for trade restrictions.
 
 ---
 
-## Technical Architecture
+## Features
 
-- **Frontend**: React 19, TypeScript, Tailwind CSS, Lucide icons, Vite.
-- **Backend / API**:
-  - Full-stack Express server (`server.ts`) for local development and containerized runs.
-  - Vercel Serverless Function (`/api/analyze.ts`) for direct zero-config Vercel edge/serverless deployment.
-  - Reusable core analysis service (`/api/_lib/analyzeCore.ts`) shared identically between Express and Vercel.
-- **Server-Only Credentials**:
-  - Gemini API key (`GEMINI_API_KEY`) and model (`GEMINI_MODEL`) are kept strictly on the server side.
-  - The client interacts exclusively with `POST /api/analyze`.
+### 1. Fact, analysis and speculation kept apart
+
+- FACT covers physical actions, policies and official statements, each attributed to its source. A statement proves that the actor said it. It does not prove that the content is true.
+- ANALYSIS covers what the facts mean for European companies: semiconductor lead times, export controls, shipping diversions and sanctions.
+- SPECULATION covers possible scenarios and escalation paths. The app labels them so readers do not mistake them for facts.
+
+### 2. Escalation risk index
+
+The app computes the index in its own code, not in the model. It weights five pillars:
+
+| Pillar | Weight |
+|---|---|
+| Military | 30% |
+| Political | 20% |
+| Diplomatic | 20% |
+| Economic | 20% |
+| Technological | 10% |
+
+Each pillar gets a rating from 0 to 4:
+
+- `0`: routine activity, or evidence of de-escalation
+- `1`: limited increase in tension
+- `2`: sustained tension with real consequences
+- `3`: major deterioration or confrontation
+- `4`: acute crisis or direct escalation
+
+The formula is `sum(weight × rating) / 4`, which gives a score from 0 to 100.
+
+If the evidence cannot support a rating for one pillar, the app shows "Insufficient evidence for a complete index". It does not replace the missing rating with zero.
+
+The score is labeled "Escalation risk index". It is not a probability of war, and the app never calls it one.
+
+### 3. Strategic importance score (0 to 100)
+
+- `0–24`: limited consequences for the user
+- `25–49`: real consequences, limited to one place or sector
+- `50–74`: large consequences for a region or a sector
+- `75–100`: possible international or system-wide consequences
+
+### 4. Two kinds of confidence
+
+The app rates two things separately. The first is how sure it is that an event happened, based on the quality of the evidence and independent confirmation. The second is how sure it is about the consequences, which depends on how fast the situation is changing.
+
+### 5. Search grounding and citations
+
+The server calls the Gemini API through `@google/genai` with `googleSearch` grounding turned on. Each claim links to its source, and the app shows the search queries it ran.
+
+### 6. Summary and download
+
+Each briefing ends with a short summary for executives. The summary lists three indicators to watch next, the consequences for semiconductor supply and trade, and the main open questions. The "Download Briefing" button saves the briefing as a Markdown file (`.md`).
+
+### 7. Analysis of a single event or article
+
+Users can describe an event or paste a news excerpt. The app treats the text as unverified until search results confirm it.
+
+### 8. Follow-up questions
+
+Users can ask further questions, for example about a European supply chain or about regulatory exposure.
 
 ---
 
-## Environment Variables
+## Technical architecture
+
+- Frontend: React 19, TypeScript, Tailwind CSS, Lucide icons and Vite.
+- Backend:
+  - `server.ts` is an Express server for local development and container runs.
+  - `api/analyze.ts` is the Vercel serverless function. It holds the analysis logic, the scoring and the type definitions.
+- Credentials:
+  - The Gemini API key (`GEMINI_API_KEY`) and the model name (`GEMINI_MODEL`) stay on the server.
+  - The browser calls only `POST /api/analyze`.
+
+---
+
+## Environment variables
 
 Copy `.env.example` to `.env`:
 
@@ -78,67 +91,73 @@ cp .env.example .env
 
 | Variable | Required | Description |
 |---|---|---|
-| `GEMINI_API_KEY` | Yes | Google Gemini API key (configured in AI Studio Secrets or environment). |
-| `GEMINI_MODEL` | No | Model alias (defaults to `gemini-3.8-flash`). |
-| `APP_URL` | No | Public deployment URL (auto-injected in AI Studio). |
+| `GEMINI_API_KEY` | Yes | Google Gemini API key, set in AI Studio Secrets or in the environment. |
+| `GEMINI_MODEL` | No | Model name. The default is `gemini-3.8-flash`. |
+| `APP_URL` | No | Public URL of the deployment. AI Studio sets it for you. |
 
 ---
 
-## AI Studio Development & Local Testing
+## Local development
 
-### 1. Install Dependencies
+### 1. Install dependencies
+
 ```bash
 npm install
 ```
 
-### 2. Start Development Server
+### 2. Start the development server
+
 ```bash
 npm run dev
 ```
-The full-stack server starts on `http://localhost:3000` with the Express backend forwarding `/api/analyze` and mounting the Vite dev middleware.
 
-### 3. Build & Type Check
+The server starts on `http://localhost:3000`. Express handles `/api/analyze` and serves the frontend through the Vite middleware.
+
+### 3. Type check and build
+
 ```bash
-# Type check without emitting
+# Type check without writing files
 npm run lint
 
-# Production bundle (emits to dist/)
+# Production build, written to dist/
 npm run build
 ```
 
 ---
 
-## GitHub Export & Vercel Deployment
+## Deploy to GitHub and Vercel
 
 ### 1. Export to GitHub
-1. In Google AI Studio Build, click the **Export to GitHub** button.
-2. Select your target repository or create a new one.
+
+1. In Google AI Studio Build, click **Export to GitHub**.
+2. Choose a repository or create a new one.
 
 ### 2. Deploy on Vercel
+
 1. Log in to [Vercel](https://vercel.com) and click **Add New Project**.
-2. Import the GitHub repository created above.
-3. Configure the project settings:
-   - **Framework Preset**: `Vite`
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-   - **Install Command**: `npm install` (a `.npmrc` file with `legacy-peer-deps=true` is included to resolve peer dependency resolution in modern npm)
-4. Add the **Environment Variables** in the Vercel dashboard:
-   - `GEMINI_API_KEY`: Your Google Gemini API key.
-   - `GEMINI_MODEL`: `gemini-3.8-flash` (or your preferred supported Gemini model).
-5. Click **Deploy**. Vercel will build the frontend into `dist` and automatically mount `/api/analyze.ts` as a serverless function.
+2. Import the GitHub repository.
+3. Use these project settings:
+   - Framework preset: `Vite`
+   - Build command: `npm run build`
+   - Output directory: `dist`
+   - Install command: `npm install`. The repository includes an `.npmrc` file with `legacy-peer-deps=true`, which avoids peer dependency errors in recent npm versions.
+4. Add the environment variables in the Vercel dashboard:
+   - `GEMINI_API_KEY`: your Google Gemini API key.
+   - `GEMINI_MODEL`: `gemini-3.8-flash`, or another supported Gemini model.
+5. Click **Deploy**. Vercel builds the frontend into `dist` and serves `api/analyze.ts` as a serverless function.
 
 ---
 
-## Verification & Account Configuration Status
+## Status
 
-- **Frontend Compilation**: Tested and verified with `npm run build` (outputs static assets in `dist/`).
-- **Serverless API Routes**: Verified via `/api/analyze.ts` and `server.ts`.
-- **Live Search Grounding**: Requires a valid `GEMINI_API_KEY` with access to Gemini 3 series models (`gemini-3.8-flash`). In AI Studio, this is injected automatically from the Secrets panel. On Vercel, enter it in the Vercel Environment Variables.
+- Frontend: `npm run build` completes and writes the static files to `dist/`.
+- API: `api/analyze.ts` on Vercel and `server.ts` locally both answer `POST /api/analyze`.
+- Search grounding needs a `GEMINI_API_KEY` with access to Gemini 3 models (`gemini-3.8-flash`). AI Studio reads the key from its Secrets panel. On Vercel, add it under Environment Variables.
 
 ---
 
 ## Limitations
 
-1. **Non-Continuous Monitoring**: Briefings are generated on-demand upon user request; the application does not run automated 24/7 background scrapers.
-2. **Search Grounding Latency & Coverage**: Coverage depends on public web reporting indexed by Google Search. Emerging tactical military movements may have latency before formal press release or verification.
-3. **Educational & Strategic Guidance**: This application is built for educational intelligence analysis and executive scenario planning. It does not replace sovereign defense intelligence or binding legal/compliance counsel.
+1. The app does not monitor continuously. It writes a briefing only when a user asks for one, and nothing runs in the background.
+2. Coverage depends on what Google Search has indexed. Military movements may appear only after a press release or an official confirmation.
+3. The app is for teaching and for scenario planning by executives. It does not replace government intelligence or legal and compliance advice.

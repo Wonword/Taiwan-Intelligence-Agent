@@ -18,8 +18,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMethodology }) => {
               </h1>
             </div>
             <p className="mt-1 text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
-              Educational geopolitical intelligence specializing in Taiwan and cross-Strait relations.
-              Designed for European business leadership assessing semiconductor supply chains, maritime trade, and escalation risks.
+              A teaching tool that tracks Taiwan and cross-Strait relations.
+              Built for European business leaders who manage semiconductor supply, shipping and escalation risk.
             </p>
           </div>
 
